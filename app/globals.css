@@ -1,39 +1,69 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-:root {
-  --background: #eaf4fd;
-  --foreground: #162542;
-
-  /* KAI brand palette */
-  --color-electric-blue: #1129d3;
+@theme {
+  /* Brand palette (oficial) */
+  --color-blue: #1129d3;
+  /* Alias kept for components built against the original token name. */
+  --color-electric: #1129d3;
   --color-lime: #d2ff43;
+  --color-steel: #c8d2de;
+  --color-pale: #eaf4fd;
   --color-navy: #162542;
-  --color-pale-blue: #eaf4fd;
+
+  /* Derivados para el tema oscuro */
+  --color-navy-950: #0f1a30;
+  --color-navy-800: #1e3157;
+  --color-navy-700: #26395f;
+  --color-line: #2e4270;
+  --color-muted: #8b9ab0;
+  --color-blue-soft: #8a99ff;
+  --color-blue-hover: #0e22b0;
+  --color-lime-hover: #e0ff7a;
+  --color-danger: #ff6b6b;
+
+  /* Tipografía (las variables vienen de next/font en layout.tsx) */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Radios */
+  --radius-chip: 10px;
+  --radius-field: 16px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+
+  /* Movimiento */
+  --ease-kai: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-electric: var(--color-electric-blue);
-  --color-lime: var(--color-lime);
-  --color-navy: var(--color-navy);
-  --color-pale: var(--color-pale-blue);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    background: var(--color-navy);
+    color: var(--color-pale);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  ::selection { background: var(--color-lime); color: var(--color-navy); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@layer components {
+  .bg-brand-deep { background: linear-gradient(135deg, var(--color-blue) 0%, var(--color-navy) 100%); }
+  .photo-overlay { background: linear-gradient(180deg, rgb(22 37 66 / 0) 40%, rgb(22 37 66 / 0.9) 100%); }
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-navy) 20%, transparent) transparent;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Itinerary map: numbered marker badges (see components/itinerary/itinerary-map.tsx) */
