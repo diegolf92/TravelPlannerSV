@@ -3,17 +3,95 @@
 import { ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { quickPrompts } from "@/lib/destinations";
+import { extractTravelInfo, generateAssistantReply } from "@/lib/extract-travel-info";
+import { useTravelStore } from "@/stores/travel-store";
+import type { ConversationMessage } from "@/types/travel";
+
+function createMessage(
+  role: ConversationMessage["role"],
+  content: string,
+): ConversationMessage {
+  return {
+    id: crypto.randomUUID(),
+    role,
+    content,
+    timestamp: Date.now(),
+  };
+}
 
 export function ConversationalInput() {
   const [message, setMessage] = useState("");
 
+  const conversationMessages = useTravelStore((state) => state.conversationMessages);
+  const travelerContext = useTravelStore((state) => state.travelerContext);
+  const addConversationMessage = useTravelStore((state) => state.addConversationMessage);
+  const updateTravelerContext = useTravelStore((state) => state.updateTravelerContext);
+  const addInterest = useTravelStore((state) => state.addInterest);
+
+  function handleSend() {
+    const trimmed = message.trim();
+    if (!trimmed) return;
+
+    addConversationMessage(createMessage("user", trimmed));
+
+    const extraction = extractTravelInfo(trimmed);
+
+    if (Object.keys(extraction.contextUpdate).length > 0) {
+      updateTravelerContext(extraction.contextUpdate);
+    }
+    extraction.newInterests.forEach((interest) => addInterest(interest));
+
+    // Build the post-update context locally — the store update above is
+    // synchronous, but `travelerContext` here is still the pre-update snapshot.
+    const updatedContext = {
+      ...travelerContext,
+      ...extraction.contextUpdate,
+      interests: Array.from(
+        new Set([...travelerContext.interests, ...extraction.newInterests]),
+      ),
+    };
+
+    const reply = generateAssistantReply(extraction, updatedContext);
+    addConversationMessage(createMessage("assistant", reply));
+
+    setMessage("");
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // AI planning is not wired up yet — this is UI shell only.
+    handleSend();
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      handleSend();
+    }
   }
 
   return (
     <section className="space-y-3">
+      {conversationMessages.length > 0 && (
+        <div className="flex max-h-80 flex-col gap-3 overflow-y-auto rounded-2xl border border-navy/10 bg-white p-4">
+          {conversationMessages.map((entry) => (
+            <div
+              key={entry.id}
+              className={`flex ${entry.role === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <p
+                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed sm:max-w-[75%] ${
+                  entry.role === "user"
+                    ? "bg-electric text-white"
+                    : "bg-pale text-navy"
+                }`}
+              >
+                {entry.content}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
       <form
         onSubmit={handleSubmit}
         className="flex items-end gap-3 rounded-2xl border border-navy/10 bg-white p-3 shadow-sm focus-within:border-electric/40"
@@ -21,6 +99,7 @@ export function ConversationalInput() {
         <textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder="Where do you want to explore in El Salvador?"
           rows={1}
           className="flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-navy placeholder:text-navy/40 focus:outline-none"
