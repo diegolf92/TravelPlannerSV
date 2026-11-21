@@ -1,69 +1,30 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
-import { navItems } from "@/lib/nav-items";
-import { Logo } from "./logo";
+import Link from "next/link";
+import { Compass } from "lucide-react";
+import { Logo } from "@/components/layout/logo";
 
 export function MobileHeader() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="lg:hidden">
-      <header className="flex h-16 items-center justify-between border-b border-navy/10 bg-white px-4">
-        <Logo compact />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open navigation menu"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-navy/10 text-navy active:bg-navy/5"
-        >
-          <Menu className="h-5 w-5" strokeWidth={2} />
-        </button>
-      </header>
+    <header className="sticky top-0 z-30 flex lg:hidden h-14 items-center justify-between bg-navy/80 backdrop-blur border-b border-line px-4">
+      <Link
+        href="/"
+        aria-label="Kai home"
+        className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+      >
+        <Logo variant="compact" className="h-8" />
+        <span className="font-display text-base font-semibold tracking-tight text-pale">
+          kai
+        </span>
+      </Link>
 
-      {open && (
-        <div className="fixed inset-0 z-50">
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-navy/40"
-          />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[80%] flex-col bg-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-navy/10 px-4">
-              <Logo />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-navy/60 active:bg-navy/5"
-              >
-                <X className="h-5 w-5" strokeWidth={2} />
-              </button>
-            </div>
-
-            <nav className="flex-1 space-y-1 px-4 py-4">
-              {navItems.map(({ label, icon: Icon, active }) => (
-                <a
-                  key={label}
-                  href="#"
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-electric/10 text-electric"
-                      : "text-navy/60 hover:bg-navy/5 hover:text-navy"
-                  }`}
-                >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-                  {label}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </div>
-      )}
-    </div>
+      <Link
+        href="/chat"
+        className="inline-flex items-center gap-1.5 rounded-full h-9 px-3.5 bg-navy-800 border border-line text-xs font-semibold text-pale hover:bg-navy-700 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+      >
+        <Compass className="size-3.5 text-lime" strokeWidth={2.25} />
+        <span>Ask Kai</span>
+      </Link>
+    </header>
   );
 }

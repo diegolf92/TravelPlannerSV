@@ -1,30 +1,38 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
+import { AppShell } from "@/components/layout/app-shell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "KAI — Travel Planner for El Salvador",
+  title: "Kai — AI guided by real locals",
   description:
-    "KAI is your AI travel companion for exploring El Salvador — plan trips, discover destinations, and travel with confidence.",
+    "Plan your trip to El Salvador with AI shaped by real local guides, surfers, baristas, and neighbors.",
+  icons: {
+    icon: "/brand/kai-isotipo-lime.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#162542",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-pale text-navy">{children}</body>
+      <body className="min-h-full bg-navy text-pale antialiased selection:bg-lime selection:text-navy">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }

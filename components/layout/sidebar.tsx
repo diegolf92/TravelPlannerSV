@@ -1,38 +1,107 @@
-import { MapPin } from "lucide-react";
-import { navItems } from "@/lib/nav-items";
-import { Logo } from "./logo";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Compass,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Route,
+  Settings,
+} from "lucide-react";
+import { NAV_ITEMS, type NavItem } from "@/lib/nav-items";
+import { Logo } from "@/components/layout/logo";
+
+function NavIcon({
+  name,
+  active,
+}: {
+  name: NavItem["icon"];
+  active: boolean;
+}) {
+  const cls = `size-4 shrink-0 ${active ? "text-navy" : "text-steel"}`;
+  switch (name) {
+    case "Compass":
+      return <Compass className={cls} strokeWidth={2} />;
+    case "MessageCircle":
+      return <MessageCircle className={cls} strokeWidth={2} />;
+    case "Route":
+      return <Route className={cls} strokeWidth={2} />;
+    case "Heart":
+      return <Heart className={cls} strokeWidth={2} />;
+    case "Settings":
+      return <Settings className={cls} strokeWidth={2} />;
+  }
+}
 
 export function Sidebar() {
+  const pathname = usePathname();
+
+  const mainItems = NAV_ITEMS.filter((item) => !item.isBottomPinned);
+  const pinnedItem = NAV_ITEMS.find((item) => item.isBottomPinned);
+
+  const isActive = (href: string) => {
+    const cleanHref = href.split("?")[0];
+    if (cleanHref === "/") return pathname === "/";
+    return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
+  };
+
   return (
-    <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-navy/10 lg:bg-white">
-      <div className="flex h-20 items-center px-6">
-        <Logo />
+    <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:bg-navy-950 lg:border-r lg:border-line lg:min-h-screen lg:sticky lg:top-0">
+      <div className="p-6 flex flex-col gap-7">
+        <Link
+          href="/"
+          className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+        >
+          <Logo variant="full" className="h-9" />
+        </Link>
+
+        <nav aria-label="Primary navigation" className="flex flex-col gap-1.5">
+          {mainItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-full h-11 px-4 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime ${
+                  active
+                    ? "bg-lime text-navy font-semibold"
+                    : "text-steel hover:bg-navy-800 hover:text-pale"
+                }`}
+              >
+                <NavIcon name={item.icon} active={active} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      <nav className="flex-1 space-y-1 px-4 py-2">
-        {navItems.map(({ label, icon: Icon, active }) => (
-          <a
-            key={label}
-            href="#"
-            aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? "bg-electric/10 text-electric"
-                : "text-navy/60 hover:bg-navy/5 hover:text-navy"
-            }`}
+      <div className="p-6 pt-0 flex flex-col gap-4">
+        {pinnedItem && (
+          <Link
+            href={pinnedItem.href}
+            className="flex items-center gap-3 rounded-full h-11 px-4 text-sm text-steel hover:bg-navy-800 hover:text-pale transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
           >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-            {label}
-          </a>
-        ))}
-      </nav>
+            <NavIcon name={pinnedItem.icon} active={false} />
+            <span>{pinnedItem.label}</span>
+          </Link>
+        )}
 
-      <div className="mx-4 mb-4 rounded-2xl border border-navy/10 bg-pale p-4">
-        <div className="flex items-center gap-2 text-navy">
-          <MapPin className="h-4 w-4 text-electric" strokeWidth={2.25} />
-          <span className="text-sm font-semibold">Currently exploring</span>
+        <div className="rounded-[20px] bg-navy-800 border border-line p-4 flex flex-col gap-1.5">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <MapPin className="size-3.5 text-lime shrink-0" strokeWidth={2.25} />
+            <span>Currently exploring</span>
+          </div>
+          <p className="font-display text-base font-semibold text-pale">
+            El Salvador
+          </p>
+          <p className="text-xs text-steel leading-relaxed">
+            AI guided by real locals across coast, volcanoes, and highlands.
+          </p>
         </div>
-        <p className="mt-1 text-sm text-navy/60">El Salvador, Central America</p>
       </div>
     </aside>
   );
