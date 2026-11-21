@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --background: #eaf4fd;
+  --foreground: #162542;
+
+  /* KAI brand palette */
+  --color-electric-blue: #1129d3;
+  --color-lime: #d2ff43;
+  --color-navy: #162542;
+  --color-pale-blue: #eaf4fd;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-electric: var(--color-electric-blue);
+  --color-lime: var(--color-lime);
+  --color-navy: var(--color-navy);
+  --color-pale: var(--color-pale-blue);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-navy) 20%, transparent) transparent;
+}
