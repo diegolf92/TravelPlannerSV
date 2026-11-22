@@ -80,7 +80,7 @@ export function TripDetailClient({ trip, isSample = false }: TripDetailClientPro
 
           {isSample ? (
             <Link
-              href="/"
+              href="/plan"
               className="inline-flex items-center justify-center rounded-full bg-lime text-navy font-semibold text-sm px-5 h-11 shrink-0 hover:bg-lime-hover active:scale-[0.97] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
             >
               Plan your own trip

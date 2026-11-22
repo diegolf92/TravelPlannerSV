@@ -41,6 +41,9 @@ type KaiUiStore = {
   /** Bumped to ask the map to frame the whole plan again. */
   fitRequest: number;
   toastMessage: string | null;
+  /** A message typed on the home page; the chat sends it once /plan opens. */
+  pendingPrompt: string | null;
+  setPendingPrompt: (prompt: string | null) => void;
   perspectivePreview: PerspectivePreview | null;
   setPerspectivePreview: (preview: PerspectivePreview | null) => void;
   /** Why the perspective on screen doesn't exactly fit the chosen view ("empty" = nothing left). */
@@ -68,6 +71,8 @@ export const useKaiStore = create<KaiUiStore>((set) => ({
   focusRequest: 0,
   fitRequest: 0,
   toastMessage: null,
+  pendingPrompt: null,
+  setPendingPrompt: (prompt) => set({ pendingPrompt: prompt }),
   perspectivePreview: null,
 
   setPerspectivePreview: (preview) => set({ perspectivePreview: preview }),

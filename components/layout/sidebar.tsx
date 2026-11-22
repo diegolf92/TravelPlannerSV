@@ -21,14 +21,14 @@ export function Sidebar() {
   const router = useRouter();
   const openPanels = useKaiStore((s) => s.openPanels);
   const meta = useModuleMeta();
-  const onWorkspace = pathname === "/";
+  const onWorkspace = pathname === "/plan";
   const onSample = pathname.startsWith("/trips/");
 
   function handleSelect(module: PlanningModule) {
     const ui = useKaiStore.getState();
     if (!onWorkspace) {
       if (module !== "map") ui.openPanel(module);
-      router.push("/");
+      router.push("/plan");
       return;
     }
     if (module === "map") {
@@ -42,7 +42,7 @@ export function Sidebar() {
   return (
     <aside className="hidden lg:flex lg:w-[84px] lg:shrink-0 lg:flex-col lg:items-center lg:justify-between lg:bg-navy-950 lg:border-r lg:border-line lg:h-screen lg:sticky lg:top-0 lg:py-4">
       <div className="flex w-full flex-col items-center gap-6">
-        <Link href="/" aria-label="Kai — planning workspace" className={`rounded-xl ${focusRing}`}>
+        <Link href="/" aria-label="Kai — home" className={`rounded-xl ${focusRing}`}>
           <Logo variant="compact" className="h-9" />
         </Link>
 

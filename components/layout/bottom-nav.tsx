@@ -16,7 +16,7 @@ export function BottomNav() {
   const router = useRouter();
   const mobilePanel = useKaiStore((s) => s.mobilePanel);
   const meta = useModuleMeta();
-  const onWorkspace = pathname === "/";
+  const onWorkspace = pathname === "/plan";
 
   function handleSelect(module: PlanningModule) {
     const ui = useKaiStore.getState();
@@ -25,7 +25,7 @@ export function BottomNav() {
     } else {
       ui.setMobilePanel(onWorkspace && mobilePanel === module ? null : module);
     }
-    if (!onWorkspace) router.push("/");
+    if (!onWorkspace) router.push("/plan");
   }
 
   return (

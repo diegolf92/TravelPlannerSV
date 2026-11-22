@@ -1,0 +1,22 @@
+@keyframes kai-slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.kai-progress-fill {
+  transform-origin: left center;
+  animation-name: kai-slide-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kai-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

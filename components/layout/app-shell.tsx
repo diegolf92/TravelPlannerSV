@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { MobileHeader } from "@/components/layout/mobile-header";
@@ -8,6 +9,10 @@ import { useKaiStore } from "@/lib/store";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const toastMessage = useKaiStore((s) => s.toastMessage);
+  const pathname = usePathname();
+
+  // The home page is full-screen, without the planner's navigation.
+  if (pathname === "/") return <>{children}</>;
 
   return (
     <div className="min-h-screen flex bg-navy text-pale overflow-x-clip">

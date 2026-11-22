@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useTravelStore } from "@/stores/travel-store";
 
@@ -24,10 +25,12 @@ import { useTravelStore } from "@/stores/travel-store";
  */
 export function SessionHydrationGate({ children }: { children: ReactNode }) {
   const [hasHydrated, setHasHydrated] = useState(false);
+  // The home page doesn't show session data, so it never waits for it.
+  const isHome = usePathname() === "/";
 
   useEffect(() => {
     useTravelStore.persist.rehydrate().finally(() => setHasHydrated(true));
   }, []);
 
-  return <div style={{ display: hasHydrated ? "contents" : "none" }}>{children}</div>;
+  return <div style={{ display: hasHydrated || isHome ? "contents" : "none" }}>{children}</div>;
 }

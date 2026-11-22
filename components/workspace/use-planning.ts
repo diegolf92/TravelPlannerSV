@@ -66,8 +66,8 @@ export function useModuleNavigation() {
         ui.setMobilePanel(module);
       }
 
-      if (pathname !== "/") {
-        router.push("/");
+      if (pathname !== "/plan") {
+        router.push("/plan");
         return;
       }
 

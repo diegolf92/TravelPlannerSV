@@ -189,6 +189,20 @@ export function ChatPanel() {
     }
   }
 
+  // A message typed on the home page is sent once, when the planner opens.
+  // Deferred a tick so the persisted session (restored by SessionHydrationGate
+  // on first load) is in place before the message is added to it.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const prompt = useKaiStore.getState().pendingPrompt;
+      if (!prompt) return;
+      useKaiStore.getState().setPendingPrompt(null);
+      void submitPrompt(prompt);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     void submitPrompt(value);

@@ -10,7 +10,7 @@ export function MobileHeader() {
     <header className="sticky top-0 z-30 flex lg:hidden h-14 items-center justify-between bg-navy/80 backdrop-blur border-b border-line px-4">
       <Link
         href="/"
-        aria-label="Kai — planning workspace"
+        aria-label="Kai — home"
         className="inline-flex items-center gap-2.5 rounded-full py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
       >
         <Logo variant="compact" className="h-8" />
