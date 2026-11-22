@@ -37,6 +37,14 @@
   --ease-kai: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Small-screen app chrome. The header and bottom nav use these heights, and
+   the planner's map canvas is exactly the space between them (no guessed
+   offsets), including the home-indicator area when the browser reports one. */
+:root {
+  --kai-mobile-header-h: 3.5rem;
+  --kai-mobile-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
 @layer base {
   html { color-scheme: dark; }
   body {

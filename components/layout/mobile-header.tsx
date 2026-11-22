@@ -7,7 +7,7 @@ import { Logo } from "@/components/layout/logo";
 
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 flex lg:hidden h-14 items-center justify-between bg-navy/80 backdrop-blur border-b border-line px-4">
+    <header className="sticky top-0 z-30 flex lg:hidden h-[var(--kai-mobile-header-h)] items-center justify-between bg-navy/80 backdrop-blur border-b border-line px-4">
       <Link
         href="/"
         aria-label="Kai — home"

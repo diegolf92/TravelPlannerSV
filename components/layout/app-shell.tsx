@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex bg-navy text-pale overflow-x-clip">
       <Sidebar />
 
-      <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+      <div className="flex-1 min-w-0 flex flex-col pb-[var(--kai-mobile-nav-h)] lg:pb-0">
         <MobileHeader />
         <main className="flex-1 min-w-0">{children}</main>
       </div>

@@ -31,7 +31,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Planning modules"
-      className="fixed bottom-0 inset-x-0 z-30 flex lg:hidden items-center justify-around bg-navy-950/95 backdrop-blur border-t border-line pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 inset-x-0 z-30 flex lg:hidden h-[var(--kai-mobile-nav-h)] items-center justify-around bg-navy-950/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]"
     >
       {PLANNING_MODULES.map((item) => {
         const active = onWorkspace && (item.id === "map" ? mobilePanel === null : mobilePanel === item.id);

@@ -52,14 +52,19 @@ export function PlanningWorkspace() {
   return (
     <div
       ref={canvasRef}
-      className="relative isolate h-[calc(100dvh-8.5rem)] overflow-hidden lg:h-screen"
+      className="relative isolate h-[calc(100dvh-var(--kai-mobile-header-h)-var(--kai-mobile-nav-h))] overflow-hidden lg:h-screen"
     >
       <MapCanvas insets={insets} />
 
       <div className="pointer-events-none absolute inset-0 z-20 flex flex-col p-2 sm:p-3 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)] lg:gap-3 lg:p-4">
+        {/* Small screens show one thing at a time over the map: an open sheet
+            takes the status bar's place, so the map keeps a usable strip in
+            which suggested places are framed (instead of behind the sheet). */}
         <div
           data-map-occluder
-          className="pointer-events-auto rounded-[20px] border border-line bg-navy/90 backdrop-blur-md shadow-xl lg:col-span-4"
+          className={`pointer-events-auto rounded-[20px] border border-line bg-navy/90 backdrop-blur-md shadow-xl lg:col-span-4 ${
+            mobilePanel ? "max-lg:hidden" : ""
+          }`}
         >
           <TripStatusBar />
         </div>
