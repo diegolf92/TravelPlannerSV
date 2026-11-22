@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Clock, Info, MapPin, Sparkles, Wallet, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Info, MapPin, MessageSquareQuote, Sparkles, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import type { Destination } from "@/types/travel";
 
@@ -33,6 +33,9 @@ type SuggestionCardProps = {
   onApprove: () => void;
   onReject: () => void;
   onShowOnMap: () => void;
+  /** Local Perspectives about this place (synthetic personas), if any. */
+  perspectiveCount?: number;
+  onOpenPerspectives?: () => void;
 };
 
 /** One undecided suggestion: explore it, then approve or pass. */
@@ -44,6 +47,8 @@ export function SuggestionCard({
   onApprove,
   onReject,
   onShowOnMap,
+  perspectiveCount = 0,
+  onOpenPerspectives,
 }: SuggestionCardProps) {
   const [showDetails, setShowDetails] = useState(false);
   const costLabel = formatCostRange(destination.estimatedCost);
@@ -120,6 +125,25 @@ export function SuggestionCard({
       </div>
 
       <p className="text-[13px] leading-5 text-steel">{destination.description}</p>
+
+      {perspectiveCount > 0 && (
+        <p className="flex items-start gap-1.5 text-[11px] leading-4 text-muted">
+          <MessageSquareQuote className="mt-px size-3.5 shrink-0 text-lime/80" strokeWidth={2.25} aria-hidden="true" />
+          <span>
+            Mentioned in {perspectiveCount} synthetic persona {perspectiveCount === 1 ? "narrative" : "narratives"} (AI-generated,
+            not reviews){" "}
+            {onOpenPerspectives && (
+              <button
+                type="button"
+                onClick={onOpenPerspectives}
+                className="font-semibold text-blue-soft hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+              >
+                · Local Perspectives
+              </button>
+            )}
+          </span>
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted">
         <span className="flex items-center gap-1.5">

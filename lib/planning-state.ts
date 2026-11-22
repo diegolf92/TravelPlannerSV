@@ -1,7 +1,7 @@
 import type { Destination, ItineraryStop, TravelerContext } from "@/types/travel";
 
-/** The four modules of the planning workspace. */
-export type PlanningModule = "chat" | "suggestions" | "itinerary" | "map";
+/** The modules of the planning workspace. */
+export type PlanningModule = "chat" | "suggestions" | "perspectives" | "itinerary" | "map";
 
 export type PlanningInput = {
   travelerContext: TravelerContext;

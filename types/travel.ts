@@ -1,3 +1,5 @@
+import type { PerspectiveFilter } from "@/lib/reviews/select";
+
 // Core domain models for KAI's travel planning session.
 // UI-only mock data (e.g. lib/destinations.ts) is intentionally separate from this model.
 
@@ -149,9 +151,16 @@ export type ItineraryStop = {
 
 export type ConversationRole = "user" | "assistant" | "system";
 
+/** A button attached to one of Kai's messages. */
+export type ConversationAction = {
+  type: "open-perspectives";
+  filter: PerspectiveFilter;
+};
+
 export type ConversationMessage = {
   id: string;
   role: ConversationRole;
   content: string;
   timestamp: number;
+  action?: ConversationAction;
 };

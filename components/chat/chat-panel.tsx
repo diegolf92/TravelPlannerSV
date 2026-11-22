@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUp, Coffee, Landmark, Mountain, Waves } from "lucide-react";
+import { ArrowRight, ArrowUp, Coffee, Landmark, MessageSquareQuote, Mountain, Waves } from "lucide-react";
+import { detectPerspectivesIntent } from "@/lib/reviews/intent";
+import type { PerspectiveFilter } from "@/lib/reviews/select";
+import { openLocalPerspectives } from "@/stores/perspective-actions";
 import { HOME_QUICK_PROMPTS } from "@/lib/chat";
 import { createId } from "@/lib/create-id";
 import { runConversationTurn } from "@/lib/conversation-turn";
@@ -38,14 +41,23 @@ function PromptIcon({ index }: { index: number }) {
   }
 }
 
-function createMessage(role: ConversationMessage["role"], content: string): ConversationMessage {
+function createMessage(
+  role: ConversationMessage["role"],
+  content: string,
+  action?: ConversationMessage["action"],
+): ConversationMessage {
   return {
     id: createId(),
     role,
     content,
     timestamp: Date.now(),
+    ...(action ? { action } : {}),
   };
 }
+
+/** Added to a basic-mode reply when the traveler sounds undecided (the AI planner words its own). */
+const PERSPECTIVES_NOTE =
+  "Not sure where to go? Local Perspectives shows places that synthetic Salvadoran personas — AI-generated with NVIDIA Nemotron Personas, not real people — mention in their travel narratives, each matched to a place Kai has verified.";
 
 const FALLBACK_NOTICES = {
   not_configured: "(The AI planner isn't configured, so I used basic keyword matching.)",
@@ -113,6 +125,11 @@ export function ChatPanel() {
 
     let reply: string;
     let changedSuggestions = false;
+    // Local Perspectives: the AI planner decides when to point there; without
+    // it, a phrase check stands in. `openPerspectives` = open it right away.
+    let perspectives: PerspectiveFilter | null = null;
+    let openPerspectives = false;
+    let plannerAnswered = false;
     try {
       const result = await callPlanner(buildPlannerRequest(trimmed));
       if (result.ok) {
@@ -121,8 +138,12 @@ export function ChatPanel() {
           droppedIds: result.droppedIds,
         });
         commitPlannerOutcome(outcome);
+        plannerAnswered = true;
         reply = outcome.reply;
         changedSuggestions = Boolean(outcome.results?.suggestions.length);
+        openPerspectives = Boolean(outcome.perspectives);
+        // If the model didn't hand off but the message clearly asks for it, offer the button only.
+        perspectives = outcome.perspectives ?? detectPerspectivesIntent(trimmed);
       } else {
         ({ reply, changedSuggestions } = runBasicTurn(trimmed, FALLBACK_NOTICES[result.reason]));
       }
@@ -132,11 +153,26 @@ export function ChatPanel() {
       setPlanning(false);
     }
 
-    addConversationMessage(createMessage("assistant", reply));
+    if (!plannerAnswered) {
+      // Basic keyword mode: check the phrasing directly.
+      const detected = detectPerspectivesIntent(trimmed);
+      if (detected) {
+        perspectives = detected;
+        openPerspectives = true;
+        reply = `${reply} ${PERSPECTIVES_NOTE}`;
+      }
+    }
 
-    // On desktop there's room to show the new suggestions next to the chat.
-    // On small screens the traveler stays in the chat; the nav badge shows them.
-    if (changedSuggestions && isDesktopViewport()) {
+    addConversationMessage(
+      createMessage("assistant", reply, perspectives ? { type: "open-perspectives", filter: perspectives } : undefined),
+    );
+
+    // On desktop there's room to show the new results next to the chat.
+    // On small screens the traveler stays in the chat; the nav badge or the
+    // message's button takes them there.
+    if (perspectives && openPerspectives && isDesktopViewport()) {
+      void openLocalPerspectives(perspectives);
+    } else if (changedSuggestions && isDesktopViewport()) {
       useKaiStore.getState().openPanel("suggestions");
     }
 
@@ -211,9 +247,25 @@ export function ChatPanel() {
                 <div className="size-7 rounded-full bg-blue shrink-0 grid place-items-center mt-0.5 border border-line">
                   <Logo variant="compact" className="size-4" />
                 </div>
-                <p className="max-w-[88%] whitespace-pre-wrap rounded-[16px] rounded-tl-[4px] bg-navy-800 border border-line px-4 py-2.5 text-sm leading-6 text-pale">
-                  {entry.content}
-                </p>
+                <div className="flex max-w-[88%] flex-col items-start gap-2">
+                  <p className="whitespace-pre-wrap rounded-[16px] rounded-tl-[4px] bg-navy-800 border border-line px-4 py-2.5 text-sm leading-6 text-pale">
+                    {entry.content}
+                  </p>
+                  {entry.action?.type === "open-perspectives" && (
+                    <button
+                      type="button"
+                      onClick={() => void openLocalPerspectives(entry.action!.filter)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-lime/50 h-9 px-3.5 text-[13px] font-semibold text-lime hover:bg-lime hover:text-navy active:scale-[0.97] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+                    >
+                      <MessageSquareQuote className="size-4" strokeWidth={2.25} />
+                      {entry.action.filter.mode === "beyond-capital"
+                        ? "Local Perspectives beyond the capital"
+                        : entry.action.filter.mode === "region"
+                          ? `Local Perspectives in ${entry.action.filter.department}`
+                          : "Open Local Perspectives"}
+                    </button>
+                  )}
+                </div>
               </div>
             ),
           )

@@ -42,11 +42,11 @@ export function BottomNav() {
             type="button"
             onClick={() => handleSelect(item.id)}
             aria-pressed={active}
-            className="relative flex min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            className="relative flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
           >
             <ModuleIcon name={item.icon} className={`size-[22px] ${active ? "text-lime" : "text-steel"}`} />
             <span className={`text-[11px] leading-tight ${active ? "text-lime font-semibold" : "text-steel font-medium"}`}>
-              {item.label}
+              {item.navLabel ?? item.label}
             </span>
             {badge !== undefined && (
               <span className="absolute top-0 right-2.5 min-w-4 h-4 px-1 rounded-full bg-lime text-navy text-[10px] font-bold grid place-items-center">

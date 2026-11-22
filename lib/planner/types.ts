@@ -1,3 +1,4 @@
+import type { PerspectiveFilter } from "@/lib/reviews/select";
 import type { DestinationArea } from "@/types/travel";
 
 // ── Shared vocabulary ──────────────────────────────────────────────────────
@@ -143,6 +144,11 @@ export type PlannerResponse = {
   reply: string;
   /** Only when genuinely needed to fulfil the request; otherwise null. */
   followUpQuestion: string | null;
+  /**
+   * Point the traveler to Local Perspectives (undecided, "surprise me", less
+   * touristy, outside the capital…). Absent/null = don't.
+   */
+  perspectives?: PerspectiveFilter | null;
 };
 
 // ── Request (what the client sends the planner route) ─────────────────────

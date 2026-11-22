@@ -112,6 +112,14 @@
   border: 3px solid #1129d3;
 }
 
+/* Local Perspectives: a rounded square, so it reads apart from the plan's round pins. */
+.kai-map-pin--perspective {
+  border-radius: 5px;
+  background: #d2ff43;
+  border: 3px solid #162542;
+  box-shadow: 0 0 0 1.5px #d2ff43, 0 2px 6px rgba(22, 37, 66, 0.45);
+}
+
 .kai-map-popup .leaflet-popup-content-wrapper {
   border-radius: 12px;
 }

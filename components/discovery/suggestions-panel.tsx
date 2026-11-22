@@ -5,6 +5,8 @@ import { getInterestMatches } from "@/lib/discover-destinations";
 import { useKaiStore } from "@/lib/store";
 import { ModuleIntro } from "@/components/workspace/module-header";
 import { useFocusOnMap, usePlanningState } from "@/components/workspace/use-planning";
+import { PERSPECTIVE_COUNTS } from "@/lib/reviews/data/summary";
+import { openLocalPerspectives } from "@/stores/perspective-actions";
 import { refreshSuggestions } from "@/stores/planning-actions";
 import { useTravelStore } from "@/stores/travel-store";
 import type { Destination } from "@/types/travel";
@@ -124,6 +126,8 @@ export function SuggestionsPanel() {
                 }}
                 onReject={() => rejectDestination(destination.id)}
                 onShowOnMap={() => showOnMap(destination.id)}
+                perspectiveCount={PERSPECTIVE_COUNTS[destination.id] ?? 0}
+                onOpenPerspectives={() => void openLocalPerspectives(undefined, { destinationId: destination.id })}
               />
             );
           })}

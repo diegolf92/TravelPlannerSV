@@ -3,12 +3,14 @@ import type { PlanningModule } from "@/lib/planning-state";
 export type ModuleNavItem = {
   id: PlanningModule;
   label: string;
+  /** Shorter label for the navigation rail and bottom bar, when `label` is too long. */
+  navLabel?: string;
   description: string;
-  icon: "MessageCircle" | "Sparkles" | "CalendarDays" | "Map";
+  icon: "MessageCircle" | "Sparkles" | "Quote" | "CalendarDays" | "Map";
 };
 
 // The workspace modules. The map is the base layer, so it comes first; the
-// other three open as panels over it, in workflow order.
+// others open as panels over it, in workflow order.
 export const PLANNING_MODULES: ModuleNavItem[] = [
   {
     id: "map",
@@ -27,6 +29,13 @@ export const PLANNING_MODULES: ModuleNavItem[] = [
     label: "Suggestions",
     description: "Approve or pass on places",
     icon: "Sparkles",
+  },
+  {
+    id: "perspectives",
+    label: "Local Perspectives",
+    navLabel: "Perspectives",
+    description: "Places from synthetic Salvadoran personas",
+    icon: "Quote",
   },
   {
     id: "itinerary",

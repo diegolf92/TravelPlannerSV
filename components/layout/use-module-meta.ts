@@ -7,6 +7,7 @@ import { useTravelStore } from "@/stores/travel-store";
 /** Short live status for each module, shown in the navigation. */
 export function useModuleMeta(): Record<PlanningModule, { status: string; badge?: number }> {
   const messageCount = useTravelStore((s) => s.conversationMessages.length);
+  const perspectivesSeen = useTravelStore((s) => s.perspectiveHistory.length);
   const { counts } = usePlanningState();
   const pinned = counts.pending + counts.shortlisted;
 
@@ -15,6 +16,9 @@ export function useModuleMeta(): Record<PlanningModule, { status: string; badge?
     suggestions: {
       status: counts.pending > 0 ? `${counts.pending} to review` : "Nothing waiting",
       badge: counts.pending || undefined,
+    },
+    perspectives: {
+      status: perspectivesSeen > 0 ? `${perspectivesSeen} explored · synthetic personas` : "Not sure where to go?",
     },
     itinerary: {
       status:

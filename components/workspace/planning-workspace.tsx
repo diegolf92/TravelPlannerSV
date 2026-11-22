@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { SuggestionsPanel } from "@/components/discovery/suggestions-panel";
 import { ItineraryPlanner } from "@/components/itinerary/itinerary-planner";
+import { PerspectivesPanel } from "@/components/perspectives/perspectives-panel";
 import { useKaiStore, type PanelId } from "@/lib/store";
 import { MapCanvas } from "./map-canvas";
 import { TripStatusBar } from "./trip-status-bar";
@@ -41,7 +42,12 @@ export function PlanningWorkspace() {
     return `${mobile} ${desktop} pointer-events-auto min-h-0`;
   }
 
-  const bothRightPanels = isOpenOnDesktop("suggestions") && isOpenOnDesktop("itinerary");
+  // Suggestions and Local Perspectives share the first right-hand slot (one at a time).
+  const bothRightPanels =
+    (isOpenOnDesktop("suggestions") || isOpenOnDesktop("perspectives")) && isOpenOnDesktop("itinerary");
+  const firstRightSlot = `lg:col-start-3 lg:row-start-2 lg:w-[360px] xl:w-[400px] ${
+    bothRightPanels ? "lg:row-span-1 2xl:row-span-2" : "lg:row-span-2"
+  }`;
 
   return (
     <div
@@ -73,12 +79,21 @@ export function PlanningWorkspace() {
           id="panel-suggestions"
           data-map-occluder
           aria-labelledby="panel-suggestions-title"
-          className={`${placement("suggestions")} lg:col-start-3 lg:row-start-2 lg:w-[360px] xl:w-[400px] ${
-            bothRightPanels ? "lg:row-span-1 2xl:row-span-2" : "lg:row-span-2"
-          }`}
+          className={`${placement("suggestions")} ${firstRightSlot}`}
         >
           <WorkspacePanel panel="suggestions">
             <SuggestionsPanel />
+          </WorkspacePanel>
+        </section>
+
+        <section
+          id="panel-perspectives"
+          data-map-occluder
+          aria-labelledby="panel-perspectives-title"
+          className={`${placement("perspectives")} ${firstRightSlot}`}
+        >
+          <WorkspacePanel panel="perspectives">
+            <PerspectivesPanel />
           </WorkspacePanel>
         </section>
 

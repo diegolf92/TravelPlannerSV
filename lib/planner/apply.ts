@@ -1,4 +1,5 @@
 import { discoverDestinations, getInterestMatches } from "@/lib/discover-destinations";
+import type { PerspectiveFilter } from "@/lib/reviews/select";
 import type { Destination, ItineraryStop, TravelerContext } from "@/types/travel";
 import {
   describeMatch,
@@ -58,6 +59,8 @@ export type PlannerOutcome = {
   reply: string;
   /** Planner picks rejected because they broke a constraint (excluded, wrong area, …). */
   rejectedPickIds: string[];
+  /** Local Perspectives view to offer the traveler, or null. */
+  perspectives: PerspectiveFilter | null;
 };
 
 const union = <T>(a: T[], b: T[]) => Array.from(new Set([...a, ...b]));
@@ -323,5 +326,14 @@ export function applyPlannerResponse(
     .filter(Boolean)
     .join(" ");
 
-  return { travelerContext, activeSearch, results, approve, itineraryOps, reply, rejectedPickIds };
+  return {
+    travelerContext,
+    activeSearch,
+    results,
+    approve,
+    itineraryOps,
+    reply,
+    rejectedPickIds,
+    perspectives: response.perspectives ?? null,
+  };
 }

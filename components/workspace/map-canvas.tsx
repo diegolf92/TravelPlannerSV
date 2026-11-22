@@ -2,7 +2,10 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
+import type { PerspectiveMapPreview } from "@/components/itinerary/itinerary-map";
+import { departmentCapital } from "@/lib/discovery/geo";
 import type { MapInsets } from "@/lib/map-insets";
+import { findPlace } from "@/lib/places/registry";
 import { resolveItineraryStops } from "@/lib/resolve-itinerary-stops";
 import { useKaiStore } from "@/lib/store";
 import { useTravelStore } from "@/stores/travel-store";
@@ -32,7 +35,23 @@ export function MapCanvas({ insets }: { insets: MapInsets }) {
   const focusRequest = useKaiStore((s) => s.focusRequest);
   const fitRequest = useKaiStore((s) => s.fitRequest);
   const focusDestination = useKaiStore((s) => s.focusDestination);
+  const preview = useKaiStore((s) => s.perspectivePreview);
+  const perspectivesOpen = useKaiStore((s) => s.openPanels.includes("perspectives") || s.mobilePanel === "perspectives");
   const { pendingSuggestions, readyToSchedule, counts } = usePlanningState();
+
+  // The Local Perspectives place stays pinned while its panel is open, or while
+  // the traveler is looking at it on the map (small screens close the sheet to show it).
+  const showPreview = Boolean(preview && (perspectivesOpen || focusedDestinationId === preview.destinationId));
+  const perspective = useMemo<PerspectiveMapPreview | null>(() => {
+    if (!showPreview || !preview) return null;
+    const destination = findPlace(preview.destinationId);
+    if (!destination) return null;
+    const capital = departmentCapital(preview.personaDepartment);
+    return {
+      destination,
+      personaDepartment: capital ? { name: preview.personaDepartment, ...capital } : undefined,
+    };
+  }, [showPreview, preview]);
 
   // Stable while the plan is unchanged, so the map only rebuilds markers when it must.
   const stops = useMemo(
@@ -51,6 +70,7 @@ export function MapCanvas({ insets }: { insets: MapInsets }) {
         fitRequest={fitRequest}
         onSelectDestination={focusDestination}
         insets={insets}
+        perspective={perspective}
       />
 
       <div
@@ -71,6 +91,12 @@ export function MapCanvas({ insets }: { insets: MapInsets }) {
             <span className="size-3 rounded-full bg-white border-[3px] border-blue" />
             Suggested
           </span>
+          {perspective && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-steel">
+              <span className="size-3.5 rounded-[4px] bg-lime border-2 border-navy" />
+              Perspective
+            </span>
+          )}
         </div>
         {counts.planned > 1 && (
           <p className="text-[11px] leading-4 text-muted">Dashed line = planned order, not a driving route.</p>

@@ -32,6 +32,12 @@ const DEPARTMENT_CAPITALS: { department: string; lat: number; lng: number }[] = 
 
 export const DEPARTMENTS = DEPARTMENT_CAPITALS.map((d) => d.department);
 
+/** Approximate location of a department (its capital city), or undefined for an unknown name. */
+export function departmentCapital(department: string): { lat: number; lng: number } | undefined {
+  const capital = DEPARTMENT_CAPITALS.find((d) => d.department === department);
+  return capital ? { lat: capital.lat, lng: capital.lng } : undefined;
+}
+
 export function nearestDepartment(lat: number, lng: number): string {
   let best = DEPARTMENT_CAPITALS[0];
   let bestDistance = Infinity;

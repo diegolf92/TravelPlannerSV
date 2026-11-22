@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { DiscoverySearch, SuggestionSource } from "@/lib/planner/types";
+import type { PerspectiveFilter } from "@/lib/reviews/select";
 import type {
   ConversationMessage,
   Destination,
@@ -35,6 +36,14 @@ type TravelState = {
   suggestionSource: SuggestionSource | null;
   /** Verified places found by live discovery this session (searchable like any other place). */
   discoveredPlaces: Destination[];
+  /** Local Perspectives: the perspective on screen, or null. */
+  currentPerspectiveId: string | null;
+  /** Local Perspectives already shown, oldest first (capped). */
+  perspectiveHistory: string[];
+  /** Local Perspectives the traveler dismissed — never shown again. */
+  dismissedPerspectiveIds: string[];
+  /** The Local Perspectives view (surprise / beyond the capital / one region). */
+  perspectiveFilter: PerspectiveFilter;
 };
 
 type TravelActions = {
@@ -60,6 +69,11 @@ type TravelActions = {
   removeItineraryStop: (stopId: string) => void;
   reorderItineraryStops: (stops: ItineraryStop[]) => void;
   addConversationMessage: (message: ConversationMessage) => void;
+  /** Shows a perspective and records it in the history. */
+  showPerspective: (perspectiveId: string) => void;
+  /** Hides a perspective for good. */
+  dismissPerspective: (perspectiveId: string) => void;
+  setPerspectiveFilter: (filter: PerspectiveFilter) => void;
   clearSession: () => void;
 };
 
@@ -75,7 +89,14 @@ const initialState: TravelState = {
   suggestionReasons: {},
   suggestionSource: null,
   discoveredPlaces: [],
+  currentPerspectiveId: null,
+  perspectiveHistory: [],
+  dismissedPerspectiveIds: [],
+  perspectiveFilter: { mode: "surprise" },
 };
+
+/** How many shown perspectives are remembered (enough to avoid repeats; bounded storage). */
+const PERSPECTIVE_HISTORY_LIMIT = 300;
 
 // Fields worth surviving a refresh. `isPlanning` is deliberately excluded —
 // it's a transient in-progress flag, and persisting it could resurrect a
@@ -92,6 +113,10 @@ type PersistedTravelState = Pick<
   | "suggestionReasons"
   | "suggestionSource"
   | "discoveredPlaces"
+  | "currentPerspectiveId"
+  | "perspectiveHistory"
+  | "dismissedPerspectiveIds"
+  | "perspectiveFilter"
 >;
 
 export const useTravelStore = create<TravelState & TravelActions>()(
@@ -217,6 +242,25 @@ export const useTravelStore = create<TravelState & TravelActions>()(
           conversationMessages: [...state.conversationMessages, message],
         })),
 
+      showPerspective: (perspectiveId) =>
+        set((state) => ({
+          currentPerspectiveId: perspectiveId,
+          perspectiveHistory: [
+            ...state.perspectiveHistory.filter((id) => id !== perspectiveId),
+            perspectiveId,
+          ].slice(-PERSPECTIVE_HISTORY_LIMIT),
+        })),
+
+      dismissPerspective: (perspectiveId) =>
+        set((state) => ({
+          dismissedPerspectiveIds: state.dismissedPerspectiveIds.includes(perspectiveId)
+            ? state.dismissedPerspectiveIds
+            : [...state.dismissedPerspectiveIds, perspectiveId],
+          currentPerspectiveId: state.currentPerspectiveId === perspectiveId ? null : state.currentPerspectiveId,
+        })),
+
+      setPerspectiveFilter: (filter) => set({ perspectiveFilter: filter }),
+
       clearSession: () => {
         set(initialState);
         // Belt-and-suspenders: set() above already persists the cleared
@@ -245,6 +289,10 @@ export const useTravelStore = create<TravelState & TravelActions>()(
         suggestionReasons: state.suggestionReasons,
         suggestionSource: state.suggestionSource,
         discoveredPlaces: state.discoveredPlaces,
+        currentPerspectiveId: state.currentPerspectiveId,
+        perspectiveHistory: state.perspectiveHistory,
+        dismissedPerspectiveIds: state.dismissedPerspectiveIds,
+        perspectiveFilter: state.perspectiveFilter,
       }),
     },
   ),

@@ -69,7 +69,7 @@ export function Sidebar() {
                 }`}
               >
                 <ModuleIcon name={item.icon} className={`size-5 ${active ? "text-navy" : "text-steel"}`} />
-                <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+                <span className="text-[11px] font-semibold leading-none tracking-tight">{item.navLabel ?? item.label}</span>
                 {badge !== undefined && (
                   <span
                     className={`absolute right-1.5 top-1 min-w-5 h-5 px-1.5 rounded-full grid place-items-center text-[11px] font-bold ${

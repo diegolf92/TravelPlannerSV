@@ -13,6 +13,13 @@ export type ItineraryMapStop = {
   destination: Destination;
 };
 
+/** The place Local Perspectives is showing, pinned even if it isn't in the plan yet. */
+export type PerspectiveMapPreview = {
+  destination: Destination;
+  /** The synthetic persona's department, drawn as an approximate area around its capital. */
+  personaDepartment?: { name: string; lat: number; lng: number };
+};
+
 type ItineraryMapProps = {
   /** Scheduled stops — numbered in day/order sequence and joined by a dashed line. */
   stops: ItineraryMapStop[];
@@ -27,7 +34,12 @@ type ItineraryMapProps = {
   fitRequest?: number;
   onSelectDestination?: (destinationId: string) => void;
   insets?: MapInsets;
+  /** Local Perspectives preview (not part of the plan, so it never changes the framing). */
+  perspective?: PerspectiveMapPreview | null;
 };
+
+/** Radius of the approximate "persona's department" highlight. */
+const PERSONA_DEPARTMENT_RADIUS_M = 14_000;
 
 // Roughly centers El Salvador when there's nothing to fit bounds to yet.
 const EL_SALVADOR_CENTER: [number, number] = [13.7942, -88.8965];
@@ -84,13 +96,14 @@ function numberedIcon(order: number, day: number): L.DivIcon {
   });
 }
 
-function pinIcon(kind: "ready" | "suggested"): L.DivIcon {
+function pinIcon(kind: "ready" | "suggested" | "perspective"): L.DivIcon {
+  const size = kind === "suggested" ? 14 : 18;
   return cachedIcon(`pin-${kind}`, () =>
     L.divIcon({
       html: `<div class="kai-map-pin kai-map-pin--${kind}"></div>`,
       className: "kai-map-marker-wrapper",
-      iconSize: kind === "ready" ? [18, 18] : [14, 14],
-      iconAnchor: kind === "ready" ? [9, 9] : [7, 7],
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
       popupAnchor: [0, -10],
     }),
   );
@@ -200,6 +213,7 @@ export function ItineraryMap({
   fitRequest,
   onSelectDestination,
   insets = NO_INSETS,
+  perspective = null,
 }: ItineraryMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -211,7 +225,7 @@ export function ItineraryMap({
 
   const { framedPoints } = deriveLayers(stops, readyToSchedule, suggested);
   const fitKey = framedPoints.map((point) => point.join(",")).join(";");
-  const isEmpty = stops.length + readyToSchedule.length + suggested.length === 0;
+  const isEmpty = stops.length + readyToSchedule.length + suggested.length === 0 && !perspective;
 
   // Latest values for imperative Leaflet callbacks (resize, popups, clicks).
   useEffect(() => {
@@ -317,7 +331,30 @@ export function ItineraryMap({
         1000,
       ),
     );
-  }, [stops, readyToSchedule, suggested]);
+
+    // Local Perspectives: the place on the card (its own pin unless it's already
+    // on the map) and, faintly, the synthetic persona's department.
+    if (perspective && hasCoordinates(perspective.destination)) {
+      const target = perspective.destination;
+      const home = perspective.personaDepartment;
+      if (home) {
+        const style = { color: "#d2ff43", weight: 1.5, opacity: 0.7, dashArray: "4 6", interactive: false };
+        L.circle([home.lat, home.lng], { ...style, radius: PERSONA_DEPARTMENT_RADIUS_M, fillColor: "#d2ff43", fillOpacity: 0.08 })
+          .bindTooltip(`Synthetic persona's department: ${escapeHtml(home.name)} (approximate)`, { sticky: true })
+          .addTo(group);
+        L.polyline([[home.lat, home.lng], toLatLng(target)], style).addTo(group);
+      }
+      if (!markers.has(target.id)) {
+        addMarker(
+          target.id,
+          toLatLng(target),
+          pinIcon("perspective"),
+          popupHtml(target.name, "Local Perspective · synthetic persona", target),
+          500,
+        );
+      }
+    }
+  }, [stops, readyToSchedule, suggested, perspective]);
 
   // 3. Framing — when the set of places changes, on request, and after re-creation.
   // Slightly deferred: new results usually open a panel in the same moment,

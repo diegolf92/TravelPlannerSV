@@ -1,4 +1,6 @@
+import { DEPARTMENTS } from "@/lib/discovery/geo";
 import { getAllPlaces } from "@/lib/places/registry";
+import type { PerspectiveFilter } from "@/lib/reviews/select";
 import {
   AREAS,
   INTERESTS,
@@ -181,6 +183,16 @@ function parseItinerary(value: unknown, dropped: string[]): PlannerItineraryActi
   return { action, destinationIds: idList(value.destinationIds, dropped) };
 }
 
+/** Local Perspectives hand-off: a known mode, and for "region" a real department. */
+export function parsePerspectives(value: unknown): PerspectiveFilter | null {
+  if (!isRecord(value)) return null;
+  const named = typeof value.department === "string" ? value.department.trim() : "";
+  const department = DEPARTMENTS.find((d) => d === named);
+  if (value.mode === "region") return department ? { mode: "region", department } : { mode: "surprise" };
+  if (value.mode === "surprise" || value.mode === "beyond-capital") return { mode: value.mode };
+  return null;
+}
+
 /**
  * Validates a model's output against the planner contract. Unknown
  * vocabulary is dropped; destination ids not in the catalog are dropped and
@@ -221,6 +233,7 @@ export function parsePlannerResponse(text: string, extraKnownIds: string[] = [])
     itinerary: parseItinerary(raw.itinerary, dropped),
     reply,
     followUpQuestion: cleanString(raw.followUpQuestion, 300) ?? null,
+    perspectives: parsePerspectives(raw.perspectives),
   };
 
   return { ok: true, response, droppedIds: dropped };
