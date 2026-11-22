@@ -2,16 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, MapPin, Route } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Info, MapPin, Route } from "lucide-react";
 import type { Trip } from "@/lib/trips";
+import { DESTINATIONS } from "@/lib/destinations";
 import { TripMapLazy, type TripMapStop } from "@/components/map/trip-map-lazy";
 import { useKaiStore } from "@/lib/store";
 
 type TripDetailClientProps = {
   trip: Trip;
+  /**
+   * Read-only demo mode: no "Save trip", no fixed dates, links that exist,
+   * and times framed as suggestions rather than a confirmed schedule.
+   */
+  isSample?: boolean;
 };
 
-export function TripDetailClient({ trip }: TripDetailClientProps) {
+export function TripDetailClient({ trip, isSample = false }: TripDetailClientProps) {
   const showToast = useKaiStore((s) => s.showToast);
   const [activeDayIndex, setActiveDayIndex] = useState(0);
   const currentDay = trip.days[activeDayIndex] ?? trip.days[0];
@@ -44,17 +50,18 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10 flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <Link
-          href="/trips"
+          href={isSample ? "/" : "/trips"}
           className="inline-flex items-center gap-2 text-xs font-semibold text-steel hover:text-pale w-fit rounded-full py-1 px-2 -ml-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
         >
           <ArrowLeft className="size-4 text-lime" strokeWidth={2} />
-          <span>Back to My Trips</span>
+          <span>{isSample ? "Back to home" : "Back to My Trips"}</span>
         </Link>
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-lime">
-              DAY {currentDay?.day ?? 1} OF {trip.daysCount} · ITINERARY
+              DAY {currentDay?.day ?? 1} OF {trip.daysCount} ·{" "}
+              {isSample ? "SAMPLE ITINERARY" : "ITINERARY"}
             </span>
             <h1 className="font-display text-[30px] leading-[36px] sm:text-[36px] sm:leading-[42px] font-semibold text-pale">
               {trip.title}
@@ -62,7 +69,7 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
             <div className="flex flex-wrap items-center gap-3 text-[13px] text-steel">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="size-3.5 text-lime" strokeWidth={2} />
-                <span>{trip.dates}</span>
+                <span>{isSample ? "Any dates" : trip.dates}</span>
               </span>
               <span className="text-muted">·</span>
               <span>{trip.daysCount} days</span>
@@ -71,14 +78,34 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => showToast(`Saved "${trip.title}" to your trips`)}
-            className="inline-flex items-center justify-center rounded-full bg-lime text-navy font-semibold text-sm px-5 h-11 shrink-0 hover:bg-lime-hover active:scale-[0.97] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
-          >
-            Save trip
-          </button>
+          {isSample ? (
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-full bg-lime text-navy font-semibold text-sm px-5 h-11 shrink-0 hover:bg-lime-hover active:scale-[0.97] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            >
+              Plan your own trip
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => showToast(`Saved "${trip.title}" to your trips`)}
+              className="inline-flex items-center justify-center rounded-full bg-lime text-navy font-semibold text-sm px-5 h-11 shrink-0 hover:bg-lime-hover active:scale-[0.97] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            >
+              Save trip
+            </button>
+          )}
         </div>
+
+        {isSample && (
+          <div className="rounded-[16px] bg-navy-800/70 border border-line px-4 py-3 flex items-start gap-2.5">
+            <Info className="size-4 text-lime shrink-0 mt-0.5" strokeWidth={2} />
+            <p className="text-xs leading-5 text-steel">
+              This is a sample to show how Kai plans a trip. Times are suggested starting points and
+              travel times are rough estimates, not schedules. It includes no reservations or live
+              availability, and viewing it doesn&apos;t change your own plan.
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <div
@@ -186,14 +213,25 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
                     </h2>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <Link
-                        href={`/destinations/${stop.destinationId}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-soft hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime rounded-sm"
-                      >
-                        <MapPin className="size-3.5" strokeWidth={2} />
-                        <span>Destination details</span>
-                      </Link>
+                      {isSample ? (
+                        // No /destinations route exists yet, so the sample names the place instead of linking to a 404.
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-soft">
+                          <MapPin className="size-3.5" strokeWidth={2} />
+                          <span>
+                            {DESTINATIONS.find((d) => d.id === stop.destinationId)?.name ??
+                              stop.destinationId}
+                          </span>
+                        </span>
+                      ) : (
+                        <Link
+                          href={`/destinations/${stop.destinationId}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-soft hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime rounded-sm"
+                        >
+                          <MapPin className="size-3.5" strokeWidth={2} />
+                          <span>Destination details</span>
+                        </Link>
+                      )}
                     </div>
 
                     {stop.localTip && (
@@ -210,7 +248,7 @@ export function TripDetailClient({ trip }: TripDetailClientProps) {
                     {stop.travelToNext && (
                       <div className="mt-1 pt-2 border-t border-line/70 flex items-center gap-1.5 text-xs text-muted">
                         <Route className="size-3.5 text-steel shrink-0" strokeWidth={2} />
-                        <span>{stop.travelToNext}</span>
+                        <span>{isSample ? `Approx. ${stop.travelToNext}` : stop.travelToNext}</span>
                       </div>
                     )}
                   </div>

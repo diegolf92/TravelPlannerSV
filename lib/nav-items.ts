@@ -1,55 +1,39 @@
-export type NavItemId = "explore" | "chat" | "trips" | "saved" | "settings";
+import type { PlanningModule } from "@/lib/planning-state";
 
-export type NavItem = {
-  id: NavItemId;
+export type ModuleNavItem = {
+  id: PlanningModule;
   label: string;
-  mobileLabel: string;
-  href: string;
-  icon: "Compass" | "MessageCircle" | "Route" | "Heart" | "Settings";
-  showInMobileBar: boolean;
-  isBottomPinned?: boolean;
+  description: string;
+  icon: "MessageCircle" | "Sparkles" | "CalendarDays" | "Map";
 };
 
-export const NAV_ITEMS: NavItem[] = [
+// The workspace modules. The map is the base layer, so it comes first; the
+// other three open as panels over it, in workflow order.
+export const PLANNING_MODULES: ModuleNavItem[] = [
   {
-    id: "explore",
-    label: "Explore",
-    mobileLabel: "Explore",
-    href: "/",
-    icon: "Compass",
-    showInMobileBar: true,
+    id: "map",
+    label: "Map",
+    description: "See your whole plan",
+    icon: "Map",
   },
   {
     id: "chat",
-    label: "Chat with Kai",
-    mobileLabel: "Chat",
-    href: "/chat",
+    label: "Chat",
+    description: "Tell Kai about your trip",
     icon: "MessageCircle",
-    showInMobileBar: true,
   },
   {
-    id: "trips",
-    label: "My Trips",
-    mobileLabel: "Trips",
-    href: "/trips",
-    icon: "Route",
-    showInMobileBar: true,
+    id: "suggestions",
+    label: "Suggestions",
+    description: "Approve or pass on places",
+    icon: "Sparkles",
   },
   {
-    id: "saved",
-    label: "Saved",
-    mobileLabel: "Saved",
-    href: "/saved",
-    icon: "Heart",
-    showInMobileBar: true,
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    mobileLabel: "Settings",
-    href: "/?view=settings",
-    icon: "Settings",
-    showInMobileBar: false,
-    isBottomPinned: true,
+    id: "itinerary",
+    label: "Itinerary",
+    description: "Organize your days",
+    icon: "CalendarDays",
   },
 ];
+
+export const SAMPLE_ITINERARY_HREF = "/trips/surf-and-volcanoes-3d";

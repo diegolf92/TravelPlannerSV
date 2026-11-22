@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { DiscoverySearch, SuggestionSource } from "@/lib/planner/types";
 import type {
   ConversationMessage,
   Destination,
@@ -26,10 +27,27 @@ type TravelState = {
   itineraryStops: ItineraryStop[];
   conversationMessages: ConversationMessage[];
   isPlanning: boolean;
+  /** The current destination search (set by the AI planner); null when none. */
+  activeSearch: DiscoverySearch | null;
+  /** Why each current suggestion was chosen, by destination id. */
+  suggestionReasons: Record<string, string>;
+  /** Where the current suggestions came from, so the UI can label them honestly. */
+  suggestionSource: SuggestionSource | null;
+  /** Verified places found by live discovery this session (searchable like any other place). */
+  discoveredPlaces: Destination[];
 };
 
 type TravelActions = {
   updateTravelerContext: (update: Partial<TravelerContext>) => void;
+  setPlanning: (isPlanning: boolean) => void;
+  addDiscoveredPlaces: (places: Destination[]) => void;
+  setActiveSearch: (search: DiscoverySearch | null) => void;
+  /** Replaces the suggestions together with their reasons and source. */
+  showSuggestions: (results: {
+    suggestions: Destination[];
+    reasons: Record<string, string>;
+    source: SuggestionSource;
+  }) => void;
   addInterest: (interest: string) => void;
   removeInterest: (interest: string) => void;
   addConstraint: (constraint: string) => void;
@@ -53,6 +71,10 @@ const initialState: TravelState = {
   itineraryStops: [],
   conversationMessages: [],
   isPlanning: false,
+  activeSearch: null,
+  suggestionReasons: {},
+  suggestionSource: null,
+  discoveredPlaces: [],
 };
 
 // Fields worth surviving a refresh. `isPlanning` is deliberately excluded —
@@ -66,6 +88,10 @@ type PersistedTravelState = Pick<
   | "rejectedDestinationIds"
   | "itineraryStops"
   | "conversationMessages"
+  | "activeSearch"
+  | "suggestionReasons"
+  | "suggestionSource"
+  | "discoveredPlaces"
 >;
 
 export const useTravelStore = create<TravelState & TravelActions>()(
@@ -119,7 +145,22 @@ export const useTravelStore = create<TravelState & TravelActions>()(
         })),
 
       setSuggestedDestinations: (destinations) =>
-        set({ suggestedDestinations: destinations }),
+        set({ suggestedDestinations: destinations, suggestionReasons: {}, suggestionSource: null }),
+
+      setPlanning: (isPlanning) => set({ isPlanning }),
+
+      addDiscoveredPlaces: (places) =>
+        set((state) => ({
+          discoveredPlaces: [
+            ...state.discoveredPlaces,
+            ...places.filter((p) => !state.discoveredPlaces.some((d) => d.id === p.id)),
+          ],
+        })),
+
+      setActiveSearch: (search) => set({ activeSearch: search }),
+
+      showSuggestions: ({ suggestions, reasons, source }) =>
+        set({ suggestedDestinations: suggestions, suggestionReasons: reasons, suggestionSource: source }),
 
       approveDestination: (destination) =>
         set((state) => {
@@ -200,6 +241,10 @@ export const useTravelStore = create<TravelState & TravelActions>()(
         rejectedDestinationIds: state.rejectedDestinationIds,
         itineraryStops: state.itineraryStops,
         conversationMessages: state.conversationMessages,
+        activeSearch: state.activeSearch,
+        suggestionReasons: state.suggestionReasons,
+        suggestionSource: state.suggestionSource,
+        discoveredPlaces: state.discoveredPlaces,
       }),
     },
   ),

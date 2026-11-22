@@ -29,6 +29,14 @@ export type Money = {
   currency: string;
 };
 
+/** Trip details Kai asks about in the chat, in the order it asks for them. */
+export type TripDetailField =
+  | "startingLocation"
+  | "durationDays"
+  | "interests"
+  | "budget"
+  | "travelDates";
+
 export type TravelerContext = {
   startingLocation: string;
   travelDates?: TravelDates;
@@ -41,6 +49,10 @@ export type TravelerContext = {
   constraints: string[];
   preferredLanguage: string;
   additionalNotes?: string;
+  /** Questions the traveler chose not to answer ("not sure", "skip"), so Kai stops asking them. */
+  skippedQuestions?: TripDetailField[];
+  /** Kinds of places the traveler never wants suggested (same vocabulary as interests). */
+  avoidInterests?: string[];
 };
 
 export type DestinationCategory =
@@ -57,7 +69,9 @@ export type DestinationCategory =
   | "shopping"
   | "wellness"
   | "family"
-  | "surf";
+  | "surf"
+  | "waterfall"
+  | "viewpoint";
 
 // A planning-estimate price band, not a quoted or guaranteed price.
 export type CostEstimate = {
@@ -66,12 +80,47 @@ export type CostEstimate = {
   currency: string;
 };
 
+/** Broad region of El Salvador, used for "near the coast"-style requests. */
+export type DestinationArea = "coast" | "san-salvador" | "west" | "north" | "east";
+
+/** Where a place's information comes from. */
+export type PlaceProvenance =
+  /** Hand-written in lib/destination-catalog.ts, with local tips. */
+  | "curated"
+  /** Found in OpenStreetMap / Wikidata and verified automatically. */
+  | "discovered";
+
+/** The authoritative record a discovered place was verified against. */
+export type PlaceSource = {
+  provider: "openstreetmap" | "wikidata";
+  /** e.g. "node/123" (OSM) or "Q12345" (Wikidata). */
+  id: string;
+  url: string;
+  /** ISO date the record was retrieved. */
+  checkedAt: string;
+};
+
+/** General character of a place (a planning hint, not a verified measurement). */
+export type DestinationVibe = "quiet" | "moderate" | "lively";
+
 export type Destination = {
   id: string;
   name: string;
   location: string;
   description: string;
   categories: DestinationCategory[];
+  area?: DestinationArea;
+  vibe?: DestinationVibe;
+  /** Absent means "curated". */
+  provenance?: PlaceProvenance;
+  /** One of El Salvador's 14 departments (approximate for discovered places). */
+  department?: string;
+  /** What kind of place it is (waterfall, beach, town…), for discovered places. */
+  kind?: string;
+  /** Set for discovered places: the record they were verified against. */
+  source?: PlaceSource;
+  /** How well-documented a discovered place is in its sources (higher = more notable). */
+  notability?: number;
   // Free-text interest keywords used for matching against TravelerContext.interests
   // (kept in the same vocabulary produced by lib/extract-travel-info.ts).
   tags: string[];

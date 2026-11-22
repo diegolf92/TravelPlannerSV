@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-test-loader.mjs --test \"lib/**/*.test.ts\"",
+    "import:places": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-test-loader.mjs scripts/import-discovered-places.ts",
+    "build:departments": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-test-loader.mjs scripts/build-department-boundaries.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

@@ -1,64 +1,59 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Compass, Heart, MessageCircle, Route } from "lucide-react";
-import { NAV_ITEMS, type NavItem } from "@/lib/nav-items";
+import { usePathname, useRouter } from "next/navigation";
+import { PLANNING_MODULES } from "@/lib/nav-items";
+import type { PlanningModule } from "@/lib/planning-state";
+import { useKaiStore } from "@/lib/store";
+import { ModuleIcon } from "@/components/layout/module-icon";
+import { useModuleMeta } from "@/components/layout/use-module-meta";
 
-function BottomIcon({
-  name,
-  active,
-}: {
-  name: NavItem["icon"];
-  active: boolean;
-}) {
-  const cls = `size-[22px] ${active ? "text-lime" : "text-steel"}`;
-  switch (name) {
-    case "Compass":
-      return <Compass className={cls} strokeWidth={2} />;
-    case "MessageCircle":
-      return <MessageCircle className={cls} strokeWidth={2} />;
-    case "Route":
-      return <Route className={cls} strokeWidth={2} />;
-    case "Heart":
-      return <Heart className={cls} strokeWidth={2} />;
-    case "Settings":
-      return <Compass className={cls} strokeWidth={2} />;
-  }
-}
-
+/**
+ * Small-screen navigation. Map closes any sheet; the other modules open as a
+ * sheet over the map, and tapping the active one closes it again.
+ */
 export function BottomNav() {
   const pathname = usePathname();
-  const mobileItems = NAV_ITEMS.filter((item) => item.showInMobileBar);
+  const router = useRouter();
+  const mobilePanel = useKaiStore((s) => s.mobilePanel);
+  const meta = useModuleMeta();
+  const onWorkspace = pathname === "/";
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  function handleSelect(module: PlanningModule) {
+    const ui = useKaiStore.getState();
+    if (module === "map") {
+      ui.setMobilePanel(null);
+    } else {
+      ui.setMobilePanel(onWorkspace && mobilePanel === module ? null : module);
+    }
+    if (!onWorkspace) router.push("/");
+  }
 
   return (
     <nav
-      aria-label="Mobile navigation"
+      aria-label="Planning modules"
       className="fixed bottom-0 inset-x-0 z-30 flex lg:hidden items-center justify-around bg-navy-950/95 backdrop-blur border-t border-line pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
     >
-      {mobileItems.map((item) => {
-        const active = isActive(item.href);
+      {PLANNING_MODULES.map((item) => {
+        const active = onWorkspace && (item.id === "map" ? mobilePanel === null : mobilePanel === item.id);
+        const { badge } = meta[item.id];
         return (
-          <Link
+          <button
             key={item.id}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className="flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+            type="button"
+            onClick={() => handleSelect(item.id)}
+            aria-pressed={active}
+            className="relative flex min-h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
           >
-            <BottomIcon name={item.icon} active={active} />
-            <span
-              className={`text-[11px] leading-tight ${
-                active ? "text-lime font-semibold" : "text-steel font-medium"
-              }`}
-            >
-              {item.mobileLabel}
+            <ModuleIcon name={item.icon} className={`size-[22px] ${active ? "text-lime" : "text-steel"}`} />
+            <span className={`text-[11px] leading-tight ${active ? "text-lime font-semibold" : "text-steel font-medium"}`}>
+              {item.label}
             </span>
-          </Link>
+            {badge !== undefined && (
+              <span className="absolute top-0 right-2.5 min-w-4 h-4 px-1 rounded-full bg-lime text-navy text-[10px] font-bold grid place-items-center">
+                {badge}
+              </span>
+            )}
+          </button>
         );
       })}
     </nav>

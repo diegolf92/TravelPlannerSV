@@ -1,108 +1,101 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  Compass,
-  Heart,
-  MapPin,
-  MessageCircle,
-  Route,
-  Settings,
-} from "lucide-react";
-import { NAV_ITEMS, type NavItem } from "@/lib/nav-items";
+import { usePathname, useRouter } from "next/navigation";
+import { Route } from "lucide-react";
+import { PLANNING_MODULES, SAMPLE_ITINERARY_HREF } from "@/lib/nav-items";
+import type { PlanningModule } from "@/lib/planning-state";
+import { useKaiStore } from "@/lib/store";
 import { Logo } from "@/components/layout/logo";
+import { ModuleIcon } from "@/components/layout/module-icon";
+import { useModuleMeta } from "@/components/layout/use-module-meta";
 
-function NavIcon({
-  name,
-  active,
-}: {
-  name: NavItem["icon"];
-  active: boolean;
-}) {
-  const cls = `size-4 shrink-0 ${active ? "text-navy" : "text-steel"}`;
-  switch (name) {
-    case "Compass":
-      return <Compass className={cls} strokeWidth={2} />;
-    case "MessageCircle":
-      return <MessageCircle className={cls} strokeWidth={2} />;
-    case "Route":
-      return <Route className={cls} strokeWidth={2} />;
-    case "Heart":
-      return <Heart className={cls} strokeWidth={2} />;
-    case "Settings":
-      return <Settings className={cls} strokeWidth={2} />;
-  }
-}
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime";
 
+/**
+ * Desktop rail. Chat, Suggestions and Itinerary toggle their panels over the
+ * map (several can be open); Map minimizes every panel and frames the plan.
+ */
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const openPanels = useKaiStore((s) => s.openPanels);
+  const meta = useModuleMeta();
+  const onWorkspace = pathname === "/";
+  const onSample = pathname.startsWith("/trips/");
 
-  const mainItems = NAV_ITEMS.filter((item) => !item.isBottomPinned);
-  const pinnedItem = NAV_ITEMS.find((item) => item.isBottomPinned);
-
-  const isActive = (href: string) => {
-    const cleanHref = href.split("?")[0];
-    if (cleanHref === "/") return pathname === "/";
-    return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
-  };
+  function handleSelect(module: PlanningModule) {
+    const ui = useKaiStore.getState();
+    if (!onWorkspace) {
+      if (module !== "map") ui.openPanel(module);
+      router.push("/");
+      return;
+    }
+    if (module === "map") {
+      ui.closeAllPanels();
+      ui.requestFit();
+    } else {
+      ui.togglePanel(module);
+    }
+  }
 
   return (
-    <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between lg:bg-navy-950 lg:border-r lg:border-line lg:min-h-screen lg:sticky lg:top-0">
-      <div className="p-6 flex flex-col gap-7">
-        <Link
-          href="/"
-          className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
-        >
-          <Logo variant="full" className="h-9" />
+    <aside className="hidden lg:flex lg:w-[84px] lg:shrink-0 lg:flex-col lg:items-center lg:justify-between lg:bg-navy-950 lg:border-r lg:border-line lg:h-screen lg:sticky lg:top-0 lg:py-4">
+      <div className="flex w-full flex-col items-center gap-6">
+        <Link href="/" aria-label="Kai — planning workspace" className={`rounded-xl ${focusRing}`}>
+          <Logo variant="compact" className="h-9" />
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex flex-col gap-1.5">
-          {mainItems.map((item) => {
-            const active = isActive(item.href);
+        <nav aria-label="Planning modules" className="flex w-full flex-col gap-1.5 px-2">
+          {PLANNING_MODULES.map((item) => {
+            const active =
+              onWorkspace &&
+              (item.id === "map" ? openPanels.length === 0 : openPanels.includes(item.id));
+            const { status, badge } = meta[item.id];
+            const label =
+              item.id === "map"
+                ? "Map — show the full map"
+                : `${item.label} — ${active ? "minimize" : "open"} (${status})`;
             return (
-              <Link
+              <button
                 key={item.id}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-full h-11 px-4 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime ${
-                  active
-                    ? "bg-lime text-navy font-semibold"
-                    : "text-steel hover:bg-navy-800 hover:text-pale"
+                type="button"
+                onClick={() => handleSelect(item.id)}
+                aria-pressed={active}
+                aria-label={label}
+                title={label}
+                className={`relative flex flex-col items-center gap-1 rounded-[16px] py-2.5 transition-colors duration-150 ${focusRing} ${
+                  active ? "bg-lime text-navy" : "text-steel hover:bg-navy-800 hover:text-pale"
                 }`}
               >
-                <NavIcon name={item.icon} active={active} />
-                <span>{item.label}</span>
-              </Link>
+                <ModuleIcon name={item.icon} className={`size-5 ${active ? "text-navy" : "text-steel"}`} />
+                <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+                {badge !== undefined && (
+                  <span
+                    className={`absolute right-1.5 top-1 min-w-5 h-5 px-1.5 rounded-full grid place-items-center text-[11px] font-bold ${
+                      active ? "bg-navy text-lime" : "bg-lime text-navy"
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                )}
+              </button>
             );
           })}
         </nav>
       </div>
 
-      <div className="p-6 pt-0 flex flex-col gap-4">
-        {pinnedItem && (
-          <Link
-            href={pinnedItem.href}
-            className="flex items-center gap-3 rounded-full h-11 px-4 text-sm text-steel hover:bg-navy-800 hover:text-pale transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
-          >
-            <NavIcon name={pinnedItem.icon} active={false} />
-            <span>{pinnedItem.label}</span>
-          </Link>
-        )}
-
-        <div className="rounded-[20px] bg-navy-800 border border-line p-4 flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            <MapPin className="size-3.5 text-lime shrink-0" strokeWidth={2.25} />
-            <span>Currently exploring</span>
-          </div>
-          <p className="font-display text-base font-semibold text-pale">
-            El Salvador
-          </p>
-          <p className="text-xs text-steel leading-relaxed">
-            AI guided by real locals across coast, volcanoes, and highlands.
-          </p>
-        </div>
-      </div>
+      <Link
+        href={SAMPLE_ITINERARY_HREF}
+        aria-current={onSample ? "page" : undefined}
+        title="Sample itinerary"
+        className={`mx-2 flex flex-col items-center gap-1 rounded-[16px] px-2 py-2.5 text-[11px] font-semibold leading-none transition-colors duration-150 ${focusRing} ${
+          onSample ? "bg-navy-800 text-pale" : "text-steel hover:bg-navy-800 hover:text-pale"
+        }`}
+      >
+        <Route className="size-5" strokeWidth={2} />
+        Sample
+      </Link>
     </aside>
   );
 }

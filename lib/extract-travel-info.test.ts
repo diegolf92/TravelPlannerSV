@@ -4,7 +4,17 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { extractTravelInfo } from "./extract-travel-info.ts";
+import type { TravelerContext } from "@/types/travel";
+import { extractTravelInfo, generateAssistantReply } from "./extract-travel-info.ts";
+
+const baseContext: TravelerContext = {
+  startingLocation: "",
+  durationDays: 0,
+  travelersCount: 1,
+  interests: [],
+  constraints: [],
+  preferredLanguage: "en",
+};
 
 test("extracts a starting location from a 'flying from' lead-in", () => {
   const result = extractTravelInfo("I'm flying from Miami next month");
@@ -44,4 +54,39 @@ test("still extracts interests", () => {
   const result = extractTravelInfo("I love surfing and volcano hikes");
   assert.ok(result.newInterests.includes("surfing"));
   assert.ok(result.newInterests.includes("volcanoes"));
+});
+
+test("reply without refreshed suggestions keeps the original follow-up question", () => {
+  const extraction = extractTravelInfo("I have 5 days");
+  const reply = generateAssistantReply(extraction, { ...baseContext, durationDays: 5 });
+  assert.match(reply, /a 5-day trip/);
+  assert.match(reply, /Where will you be traveling from\?/);
+  assert.doesNotMatch(reply, /updated your suggestions/);
+});
+
+test("reply mentions refreshed suggestions and still asks for missing info", () => {
+  const extraction = extractTravelInfo("I have 5 days");
+  const reply = generateAssistantReply(
+    extraction,
+    { ...baseContext, durationDays: 5 },
+    { suggestionCount: 4 },
+  );
+  assert.match(reply, /4 places fit so far/);
+  assert.match(reply, /Where will you be traveling from\?/);
+});
+
+test("reply with refreshed suggestions and complete context nudges toward approving", () => {
+  const extraction = extractTravelInfo("I love surfing");
+  const fullContext: TravelerContext = {
+    ...baseContext,
+    startingLocation: "Miami",
+    durationDays: 5,
+    interests: ["surfing"],
+    budget: { amount: 800, currency: "USD" },
+    travelDates: { startDate: "March 10", endDate: "March 15" },
+  };
+  const reply = generateAssistantReply(extraction, fullContext, { suggestionCount: 1 });
+  assert.match(reply, /1 place fits so far/);
+  assert.match(reply, /Approve the ones you like/);
+  assert.doesNotMatch(reply, /Want me to suggest/);
 });

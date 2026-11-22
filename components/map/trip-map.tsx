@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { destroyLeafletMap } from "@/lib/destroy-leaflet-map";
+import { BASEMAP } from "@/lib/map-tiles";
 
 export type TripMapStop = {
   id: string;
@@ -29,39 +31,44 @@ export default function TripMap({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
 
+  // Created and destroyed in one effect with no dependencies: one Leaflet map
+  // per mount (or per show, when Next.js's <Activity> hides and re-shows this
+  // route, or Strict Mode re-runs effects). The effect below re-adds markers
+  // and sets the view afterwards, so the initial center here is just a default.
   useEffect(() => {
     const container = mapContainerRef.current;
-    if (!container || mapInstanceRef.current) return;
-
-    const initialCenter: [number, number] =
-      stops[0]?.coordinates ?? [13.7942, -88.8965];
+    if (!container) return;
 
     const map = L.map(container, {
-      center: initialCenter,
+      center: [13.7942, -88.8965],
       zoom: 10,
       zoomControl: true,
       scrollWheelZoom: false,
     });
 
-    L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        maxZoom: 19,
-      }
-    ).addTo(map);
+    map.setMaxZoom(BASEMAP.maxZoom);
+    BASEMAP.layers.forEach((layer, index) => {
+      L.tileLayer(layer.url, {
+        // Attribution once, on the base layer.
+        attribution: index === 0 ? BASEMAP.attributionHtml : undefined,
+        maxNativeZoom: layer.maxNativeZoom,
+        maxZoom: BASEMAP.maxZoom,
+        referrerPolicy: BASEMAP.referrerPolicy,
+      }).addTo(map);
+    });
 
     const layerGroup = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
     layerGroupRef.current = layerGroup;
 
     return () => {
-      map.remove();
-      mapInstanceRef.current = null;
-      layerGroupRef.current = null;
+      destroyLeafletMap(map);
+      if (mapInstanceRef.current === map) {
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+      }
     };
-  }, [stops]);
+  }, []);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
