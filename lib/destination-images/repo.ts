@@ -36,7 +36,7 @@ export async function getImageMap(): Promise<DestinationImageMap> {
   cacheTag(IMAGES_TAG);
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return {};
-  const { data, error } = await createPublicClient().from("destination_images").select("*");
+  const { data, error } = await createPublicClient().from("destination_images").select("destination_id, image_url, storage_path, alt_text, source, photographer, license, updated_at");
   if (error) throw new Error(`destination_images: ${error.message}`);
   return rowsToMap((data ?? []) as DestinationImageRow[]);
 }

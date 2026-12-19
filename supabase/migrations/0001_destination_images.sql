@@ -38,6 +38,15 @@ create policy "destination_images public read"
 -- writes from the anon and authenticated roles. Writes happen only on the server,
 -- with the service-role key, after the ADMIN_EMAILS check in the API routes.
 
+-- Defense in depth, and independent of the project's default Data API grants:
+-- * anon/authenticated get SELECT only, and only on the public columns.
+--   `updated_by` (the owner's email) is deliberately NOT readable through the public API.
+-- * service_role (server only) keeps full access.
+revoke all on public.destination_images from anon, authenticated;
+grant select (destination_id, image_url, storage_path, alt_text, source, photographer, license, updated_at)
+  on public.destination_images to anon, authenticated;
+grant all on public.destination_images to service_role;
+
 -- Public storage bucket for uploads: 5 MB, images only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('destination-images', 'destination-images', true, 5242880,
