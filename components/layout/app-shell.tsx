@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   // The home page is full-screen, without the planner's navigation.
-  if (pathname === "/") return <>{children}</>;
+  if (pathname === "/" || pathname.startsWith("/admin")) return <>{children}</>;
 
   return (
     <div className="min-h-screen flex bg-navy text-pale overflow-x-clip">

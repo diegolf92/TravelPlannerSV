@@ -3,6 +3,7 @@
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
+import { getDestinationImage } from "@/lib/destination-images/client";
 import { destroyLeafletMap } from "@/lib/destroy-leaflet-map";
 import { NO_INSETS, type MapInsets } from "@/lib/map-insets";
 import { BASEMAP } from "@/lib/map-tiles";
@@ -121,8 +122,17 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 }
 
-function popupHtml(title: string, status: string, destination: Destination): string {
-  return `<div class="space-y-1">
+/** Built when the popup opens (not when the marker is created), so photos that load later still appear. */
+function popupHtml(title: string, status: string, destination: Destination): () => string {
+  return () => popupContent(title, status, destination);
+}
+
+function popupContent(title: string, status: string, destination: Destination): string {
+  const photo = getDestinationImage(destination.id);
+  const photoHtml = photo
+    ? `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.alt || destination.name)}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:4px" />`
+    : "";
+  return `<div class="space-y-1">${photoHtml}
     <p class="text-sm font-semibold text-navy">${escapeHtml(title)}</p>
     <p class="text-xs font-semibold text-blue">${escapeHtml(status)}</p>
     <p class="text-xs text-navy/60">${escapeHtml(destination.location)}</p>
@@ -302,7 +312,7 @@ export function ItineraryMap({
       L.polyline(routePositions, { color: "#1129D3", weight: 3.5, opacity: 0.85, dashArray: "6 8" }).addTo(group);
     }
 
-    const addMarker = (id: string, latlng: [number, number], icon: L.DivIcon, html: string, zIndexOffset = 0) => {
+    const addMarker = (id: string, latlng: [number, number], icon: L.DivIcon, html: () => string, zIndexOffset = 0) => {
       const marker = L.marker(latlng, { icon, zIndexOffset })
         .bindPopup(html, { className: "kai-map-popup" })
         .on("click", () => latest.current.onSelectDestination?.(id))

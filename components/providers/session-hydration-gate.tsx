@@ -26,7 +26,8 @@ import { useTravelStore } from "@/stores/travel-store";
 export function SessionHydrationGate({ children }: { children: ReactNode }) {
   const [hasHydrated, setHasHydrated] = useState(false);
   // The home page doesn't show session data, so it never waits for it.
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/" || pathname.startsWith("/admin");
 
   useEffect(() => {
     useTravelStore.persist.rehydrate().finally(() => setHasHydrated(true));

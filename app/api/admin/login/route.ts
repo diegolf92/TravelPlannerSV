@@ -1,0 +1,20 @@
+import { isAdminEmail } from "@/lib/admin/allowlist";
+import { adminConfigured } from "@/lib/supabase/config";
+import { createSessionClient } from "@/lib/supabase/server";
+
+// Sends a magic link, but only to an allowlisted owner email. The response is
+// identical for everyone else, so the allowlist cannot be probed.
+export async function POST(request: Request) {
+  if (!adminConfigured()) return Response.json({ error: "Developer Mode is not configured." }, { status: 503 });
+  const body = (await request.json().catch(() => null)) as { email?: unknown } | null;
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (email && isAdminEmail(email)) {
+    const supabase = await createSessionClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: `${new URL(request.url).origin}/auth/callback`, shouldCreateUser: true },
+    });
+    if (error) return Response.json({ error: "Could not send the link. Try again shortly." }, { status: 502 });
+  }
+  return Response.json({ ok: true });
+}

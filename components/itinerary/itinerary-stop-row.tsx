@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronUp, Clock, GripVertical, MapPin, Trash2 } from "lucide-react";
 import type { DragEvent } from "react";
+import { DestinationPhoto } from "@/components/destination/destination-photo";
 import type { Destination } from "@/types/travel";
 
 type ItineraryStopRowProps = {
@@ -69,6 +70,12 @@ export function ItineraryStopRow({
             className="mt-0.5 size-4 shrink-0 cursor-grab text-muted"
             strokeWidth={2.25}
             aria-hidden="true"
+          />
+          <DestinationPhoto
+            destinationId={destination.id}
+            name={destination.name}
+            className="size-12 shrink-0"
+            sizes="48px"
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

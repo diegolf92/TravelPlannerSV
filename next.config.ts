@@ -16,7 +16,24 @@ function lanAddresses(): string[] {
     .map((iface) => iface!.address);
 }
 
+/** Our own Supabase Storage host, so uploaded photos are optimized by next/image. */
+function supabaseImagePattern() {
+  try {
+    const { hostname } = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+    return [{ protocol: "https" as const, hostname, pathname: "/storage/v1/object/public/destination-images/**" }];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      ...supabaseImagePattern(),
+    ],
+  },
   /* config options here */
   experimental: {
     agentFeedback: true,

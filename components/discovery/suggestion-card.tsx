@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown, Clock, Info, MapPin, MessageSquareQuote, Sparkles, Wallet, X } from "lucide-react";
 import { useState } from "react";
+import { DestinationPhoto } from "@/components/destination/destination-photo";
 import type { Destination } from "@/types/travel";
 
 export function formatCategoryLabel(value: string): string {
@@ -60,6 +61,8 @@ export function SuggestionCard({
         isFocused ? "border-lime/70 ring-2 ring-lime/20" : "border-line"
       }`}
     >
+      <DestinationPhoto destinationId={destination.id} name={destination.name} className="h-36 w-full" showCredit />
+
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-display text-[17px] leading-6 font-semibold text-pale">
