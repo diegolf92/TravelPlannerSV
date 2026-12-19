@@ -1,11 +1,15 @@
 import { isAdminEmail } from "@/lib/admin/allowlist";
 import { adminConfigured } from "@/lib/supabase/config";
+import { logAdminEnvDiagnostic } from "@/lib/supabase/diagnostics";
 import { createSessionClient } from "@/lib/supabase/server";
 
 // Sends a magic link, but only to an allowlisted owner email. The response is
 // identical for everyone else, so the allowlist cannot be probed.
 export async function POST(request: Request) {
-  if (!adminConfigured()) return Response.json({ error: "Developer Mode is not configured." }, { status: 503 });
+  if (!adminConfigured()) {
+    logAdminEnvDiagnostic(); // TEMPORARY: names + true/false only, server logs only
+    return Response.json({ error: "Developer Mode is not configured." }, { status: 503 });
+  }
   const body = (await request.json().catch(() => null)) as { email?: unknown } | null;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email && isAdminEmail(email)) {
