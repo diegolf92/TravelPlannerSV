@@ -2,7 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Link2, Loader2, LogOut, Search, Trash2, Upload } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DestinationPhoto, creditLine } from "@/components/destination/destination-photo";
 import type { DestinationImage } from "@/lib/destination-images/types";
 import { ALLOWED_IMAGE_TYPES, IMAGE_BUCKET, MAX_IMAGE_BYTES } from "@/lib/destination-images/types";
@@ -35,6 +35,10 @@ export function DestinationsAdmin({ email }: { email: string }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [confirmLeave, setConfirmLeave] = useState<string | null>(null);
   const dirtyRef = useRef(false);
+  // Stable identity, and returns nothing: the Editor calls it from an effect.
+  const setDirty = useCallback((dirty: boolean) => {
+    dirtyRef.current = dirty;
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -207,7 +211,7 @@ export function DestinationsAdmin({ email }: { email: string }) {
                 if (dirtyRef.current) return setConfirmLeave("");
                 setSelectedId(null);
               }}
-              onDirty={(d) => (dirtyRef.current = d)}
+              onDirty={setDirty}
               onSaved={() => setReloadKey((k) => k + 1)}
             />
           ) : (
@@ -280,7 +284,9 @@ function Editor({ item, onBack, onDirty, onSaved }: { item: Item; onBack: () => 
   const urlChanged = draft.mode === "url" && draft.url.trim() !== saved.url && draft.url.trim() !== "";
   const textChanged = (["alt", "source", "photographer", "license"] as const).some((k) => draft[k].trim() !== saved[k]);
   const dirty = Boolean(file) || urlChanged || textChanged;
-  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+  useEffect(() => {
+    onDirty(dirty);
+  }, [dirty, onDirty]);
 
   const hasImage = Boolean(file) || (draft.mode === "url" && draft.url.trim() !== "") || Boolean(item.image);
   const previewUrl = file ? blobUrl : draft.mode === "url" && draft.url.trim() ? draft.url.trim() : (item.image?.url ?? null);
